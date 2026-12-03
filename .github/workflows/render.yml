@@ -1,0 +1,39 @@
+name: Render Nocturne
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'lilies.py'
+      - 'sparkle.py'
+      - 'animate.py'
+      - 'requirements.txt'
+      - '.github/workflows/render.yml'
+permissions:
+  contents: write
+concurrency:
+  group: nocturne-render-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Render procedural geometry and luminous silk
+        run: |
+          mkdir -p assets
+          python lilies.py --width 2000 --height 2200 --supersample 2 --output /tmp/lilies.png
+          python sparkle.py /tmp/lilies.png assets/gossamer.png
+          python animate.py --input assets/gossamer.png --output assets/gossamer.gif --width 680
+      - name: Validate and publish
+        run: |
+          python -c "from PIL import Image; im=Image.open('assets/gossamer.png'); assert im.size==(2000,2200); im.verify(); a=Image.open('assets/gossamer.gif'); assert a.n_frames>1; print(a.n_frames)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets
+          git diff --cached --quiet || git commit -m "Render Nocturne artwork [skip ci]"
+          git push
