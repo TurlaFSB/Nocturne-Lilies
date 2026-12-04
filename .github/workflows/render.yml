@@ -6,6 +6,7 @@ on:
       - 'lilies.py'
       - 'sparkle.py'
       - 'aurora.py'
+      - 'prism.py'
       - 'aurora_motion.py'
       - 'animate.py'
       - 'requirements.txt'
@@ -30,11 +31,11 @@ jobs:
       - name: Render procedural geometry and luminous silk
         run: |
           mkdir -p assets
-          python aurora.py --width 2000 --height 2200 --supersample 1 --output assets/aurora.png
-          python aurora_motion.py --input assets/aurora.png --output assets/aurora.gif --width 560 --frames 60
+          python prism.py --width 2000 --height 2400 --supersample 1 --output assets/prism.png
+          python aurora_motion.py --input assets/prism.png --output assets/prism.gif --width 560 --frames 60
       - name: Validate and publish
         run: |
-          python -c "from PIL import Image; im=Image.open('assets/aurora.png'); assert im.size==(2000,2200); im.verify(); a=Image.open('assets/aurora.gif'); assert a.n_frames==60; print(a.n_frames)"
+          python -c "from PIL import Image; im=Image.open('assets/prism.png'); assert im.size==(2000,2400); im.verify(); a=Image.open('assets/prism.gif'); assert a.n_frames==60; print(a.n_frames)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets
