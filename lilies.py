@@ -39,10 +39,10 @@ class Scene:
     def petal_texture(self,variant,outer):
         rng=self.rng; t,s=np.meshgrid(np.linspace(0,1,256),np.linspace(-1,1,256),indexing='ij'); a=np.abs(s)
         # Dark carmine throat, satin rose surface, narrow ivory margins.
-        core=np.array([187,19,65])+variant; edge=np.array([249,157,193]);
+        core=np.array([205,14,75])+variant; edge=np.array([253,123,180]);
         c=mix(core,edge,smooth(.22,.93,a)*.85);c=mix(c,[255,231,236],smooth(.83,1,a)*.90)
-        c=mix(c,[107,130,46],(1-smooth(.04,.36,t))*(1-smooth(.13,.78,a))*.94)
-        c=mix(c,[235,192,105],np.exp(-((t-.19)/.19)**2)*np.exp(-(s/.20)**2)*.63)
+        c=mix(c,[150,174,42],(1-smooth(.04,.36,t))*(1-smooth(.13,.78,a))*.94)
+        c=mix(c,[244,212,81],np.exp(-((t-.19)/.19)**2)*np.exp(-(s/.20)**2)*.63)
         c=mix(c,[242,96,139],smooth(.37,.94,t)*.36)
         # Fine longitudinal striations; branching veins follow the growing petal.
         wave=np.sin(s*74+5*np.sin(t*7+s*3))+0.4*np.sin(s*155-t*15)
@@ -63,12 +63,12 @@ class Scene:
         rng=self.rng; center=np.array(center);bx,by,bz=basis(normal)
         def world(p):return center+size*(p[...,0,None]*bx+p[...,1,None]*by+p[...,2,None]*bz)
         for k in range(6):
-            outer=k%2==0; ang=rotation+k*PI/3+rng.uniform(-.075,.075);rad=np.array([np.cos(ang),np.sin(ang),0]);side=np.array([-np.sin(ang),np.cos(ang),0]);L=rng.uniform(1.02,1.13)*(1.04 if outer else 1);W=rng.uniform(.27,.34)*(1 if outer else 1.22);bend=rng.uniform(-.07,.07);curl=rng.uniform(.34,.54)
+            outer=k%2==0; ang=rotation+k*PI/3+rng.uniform(-.075,.075);rad=np.array([np.cos(ang),np.sin(ang),0]);side=np.array([-np.sin(ang),np.cos(ang),0]);L=rng.uniform(1.07,1.19)*(1.04 if outer else 1);W=rng.uniform(.26,.34)*(1 if outer else 1.22);bend=rng.uniform(-.07,.07);curl=rng.uniform(.43,.69)
             def petal(t,s):
                 w=W*(np.sin(PI*t)**.78)*(1+.14*np.sin(PI*t*2))+.013*(1-t)+.001
-                r=.035+L*(t+.10*np.sin(PI*t))-.13*t**8
+                r=.035+L*(t+.10*np.sin(PI*t))-.16*t**8
                 q=s*w*(1+.055*np.sin(15*t+3*s));q+=bend*t*t+.035*np.sin(t*PI*1.4)
-                z=.52*np.sin(PI*t*.88)-curl*t**5 + .085*(1 if not outer else -1)*np.sin(PI*t)
+                z=.49*np.sin(PI*t*.89)-curl*t**5 + .085*(1 if not outer else -1)*np.sin(PI*t)
                 z+=.22*s*s*np.sin(PI*t)**.9+.050*np.sin(19*t+3*s)*np.abs(s)**3*np.sin(PI*t)+.08*s*t*t
                 return world(r[...,None]*rad+q[...,None]*side+z[...,None]*np.array([0,0,1]))
             t,s=np.meshgrid(np.linspace(0,1,100),np.linspace(-1,1,51),indexing='ij');p=petal(t,s);mat=self.petal_texture(np.array(variant)+rng.normal(0,3),outer);self.mesh(p,mat)
@@ -80,7 +80,7 @@ class Scene:
         throat=self.solid([131,147,51]);self.ellipsoid(world(np.array([0.,0.,.025])),bz,.080*size,.095*size,.095*size,throat)
         filament=self.solid([220,222,127]);pollen=self.solid([194,104,37]);pollen_tip=self.solid([232,160,60]); stigma=self.solid([143,170,72]);
         for k in range(6):
-            a=rotation+PI/6+k*PI/3;rd=np.array([np.cos(a),np.sin(a),0]);sd=np.array([-np.sin(a),np.cos(a),0]);t=np.linspace(0,1,35);length=rng.uniform(.32,.45);p=(.045+length*t**1.45)[:,None]*rd+(.025*np.sin(PI*t))[:,None]*sd+(.04+.64*t-.12*t*t)[:,None]*[0,0,1];self.tube(world(p),size*(.013-.005*t),filament,12);tip=world(p[-1]);axis=unit(np.cos(a+.5)*bx+np.sin(a+.5)*by+.26*bz);self.ellipsoid(tip,axis,.087*size,.029*size,.024*size,pollen)
+            a=rotation+PI/6+k*PI/3;rd=np.array([np.cos(a),np.sin(a),0]);sd=np.array([-np.sin(a),np.cos(a),0]);t=np.linspace(0,1,35);length=rng.uniform(.37,.50);p=(.045+length*t**1.45)[:,None]*rd+(.025*np.sin(PI*t))[:,None]*sd+(.04+.76*t-.11*t*t)[:,None]*[0,0,1];self.tube(world(p),size*(.013-.005*t),filament,12);tip=world(p[-1]);axis=unit(np.cos(a+.5)*bx+np.sin(a+.5)*by+.26*bz);self.ellipsoid(tip,axis,.087*size,.029*size,.024*size,pollen)
             # tiny golden pollen grains on anther surface
             ax,ay,az=basis(axis)
             for _ in range(18):
