@@ -5,6 +5,8 @@ on:
     paths:
       - 'lilies.py'
       - 'sparkle.py'
+      - 'aurora.py'
+      - 'aurora_motion.py'
       - 'animate.py'
       - 'requirements.txt'
       - '.github/workflows/render.yml'
@@ -28,12 +30,11 @@ jobs:
       - name: Render procedural geometry and luminous silk
         run: |
           mkdir -p assets
-          python lilies.py --width 2000 --height 2200 --supersample 2 --output /tmp/lilies.png
-          python sparkle.py /tmp/lilies.png assets/gossamer.png
-          python animate.py --input assets/gossamer.png --output assets/gossamer.gif --width 680
+          python aurora.py --width 2000 --height 2200 --supersample 1 --output assets/aurora.png
+          python aurora_motion.py --input assets/aurora.png --output assets/aurora.gif --width 560 --frames 60
       - name: Validate and publish
         run: |
-          python -c "from PIL import Image; im=Image.open('assets/gossamer.png'); assert im.size==(2000,2200); im.verify(); a=Image.open('assets/gossamer.gif'); assert a.n_frames>1; print(a.n_frames)"
+          python -c "from PIL import Image; im=Image.open('assets/aurora.png'); assert im.size==(2000,2200); im.verify(); a=Image.open('assets/aurora.gif'); assert a.n_frames==60; print(a.n_frames)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets
